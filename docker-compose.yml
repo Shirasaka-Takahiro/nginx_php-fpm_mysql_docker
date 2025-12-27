@@ -1,0 +1,37 @@
+version: "3.9"
+services:
+  web01:
+    build:
+      context: ./
+      dockerfile: web/Dockerfile
+    container_name: web01-container
+    volumes:
+      - ./app/src:/var/www/vhosts/www.example.com/public_html
+    depends_on:
+      - app01  
+    ports:
+      - "80:80"
+
+  app01:
+    build:
+      context: ./
+      dockerfile: app/Dockerfile
+    container_name: app01-container
+    volumes:
+      - ./app/src:/var/www/vhosts/www.example.com/public_html
+    restart: always  
+    ports:
+      - "9000:9000"
+    
+  db01:
+    build:
+      context: ./
+      dockerfile: db/Dockerfile
+    container_name: db01-container
+    env_file: .env/db_env_file
+    restart: always
+    volumes:
+      - ./db/data:/var/lib/mysql
+      - ./db/conf/my.cnf:/etc/my.cnf
+    ports:
+      - "3307:3306"
